@@ -1,0 +1,3 @@
+/home/cleb/Downloads/MundoBot/build/CMakeFiles/MundoBot.dir
+/home/cleb/Downloads/MundoBot/build/CMakeFiles/edit_cache.dir
+/home/cleb/Downloads/MundoBot/build/CMakeFiles/rebuild_cache.dir
