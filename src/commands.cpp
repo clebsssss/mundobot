@@ -759,7 +759,127 @@ namespace commands {
             atributo_valor = personagem->mente;
         }
 
+        auto parametroVantagem = event.get_parameter("vantagem");
+
+        int vantagem = 0;
+
+        if (std::holds_alternative<int64_t>(parametroVantagem)) {
+            vantagem = static_cast<int>(
+                std::get<int64_t>(parametroVantagem)
+            );
+        }
+
+        auto parametroDesvantagem = event.get_parameter("desvantagem");
+
+        int desvantagem = 0;
+
+        if (std::holds_alternative<int64_t>(parametroDesvantagem)) {
+            desvantagem = static_cast<int>(
+                std::get<int64_t>(parametroDesvantagem)
+            );
+        }
+
+        auto parametroBonus = event.get_parameter("bonus");
+
+        int bonus = 0;
+
+        if (std::holds_alternative<int64_t>(parametroBonus)) {
+            bonus = static_cast<int>(
+                std::get<int64_t>(parametroBonus)
+            );
+        }
+
+        auto parametroPenalidade = event.get_parameter("penalidade");
+
+        int penalidade = 0;
+
+        if (std::holds_alternative<int64_t>(parametroPenalidade)) {
+            penalidade = static_cast<int>(
+                std::get<int64_t>(parametroPenalidade)
+            );
+        }
+
+        atributo_valor += vantagem - desvantagem;
+
+        std::string resposta = "Rolando um teste de " + atributo + ", valor " + std::to_string(atributo_valor);
+
+        if (atributo_valor < 0){
+            resposta += ". Escolhendo o pior valor. Rolando " + std::to_string((atributo_valor * -1) + 1) + "d20";
+            if (penalidade > 0){
+                resposta += " - " + std::to_string(penalidade * (-1));
+            }
+            if (bonus > 0){
+                resposta += " +" + std::to_string(bonus);
+            } 
+        } else {
+            resposta += ". Rolando " + std::to_string(atributo_valor + 1) + "d20";
+            if (penalidade > 0){
+                resposta += " - " + std::to_string(penalidade);
+            }
+            if (bonus > 0){
+                resposta += " +" + std::to_string(bonus);
+            } 
+        }
+
+        resposta += ":\n[";
+
+        std::vector<int> resultados;
+
+        if (atributo_valor < 0){
+            for (int i = 1; i <= ((atributo_valor * -1) + 1); i++)
+            {
+                resultados.push_back(roll_dice(20));
+            }
+        } else {
+            for (int i = 1; i <= (atributo_valor + 1); i++)
+            {
+                resultados.push_back(roll_dice(20));
+            }
+        }
+
+        int valorFinal;
+
+        auto it = resultados.begin();
+
+        if (atributo_valor < 0){
+            int menor = *it;
+            while (it != resultados.end()){
+                resposta += std::to_string(*it);
+                if (*it < menor){
+                    menor = *it;
+                }
+                
+                ++it;
+    
+                if (it != resultados.end()){
+                    resposta += ", ";
+                }
+            }
+
+            valorFinal = menor;
+        } else {
+            int maior = *it;
+            while (it != resultados.end()){
+                resposta += std::to_string(*it);
+                if (*it > maior){
+                    maior = *it;
+                }
+                
+                ++it;
+    
+                if (it != resultados.end()){
+                    resposta += ", ";
+                }
+            }
+
+            valorFinal = maior;
+        }
         
+
+        valorFinal += bonus - penalidade;
+
+        resposta += "] = **" + std::to_string(valorFinal) + "**."; 
+        event.reply(resposta);
     }
 
 }

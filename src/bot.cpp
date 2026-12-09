@@ -67,6 +67,10 @@ void Bot::register_event(){
         if (command == "talentos"){
             commands::talentos(event, database);
         }
+
+        if (command == "teste"){
+            commands::teste(event, database);
+        }
     });
 }
 
@@ -198,6 +202,75 @@ void Bot::register_command(){
         )
     );
 
+    dpp::slashcommand teste("teste", "Realiza um teste de atributo.", client.me.id);
+
+    dpp::command_option atributo(
+        dpp::co_string,
+        "atributo",
+        "Escolha o atributo do teste.",
+        true
+    );
+    
+    atributo.add_choice(
+        dpp::command_option_choice("Força", "Força")
+    );
+    
+    atributo.add_choice(
+        dpp::command_option_choice("Robustez", "Robustez")
+    );
+
+    atributo.add_choice(
+        dpp::command_option_choice("Agilidade", "Agilidade")
+    );
+
+    atributo.add_choice(
+        dpp::command_option_choice("Sentidos", "Sentidos")
+    );
+
+    atributo.add_choice(
+        dpp::command_option_choice("Mente", "Mente")
+    );
+
+    teste.add_option(atributo);
+
+    teste.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "vantagem",
+            "vantagem para o teste (aumenta qntd de dados).",
+            false
+        )
+    );
+
+    teste.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "desvantagem",
+            "desvantagem para o teste (reduz qntd de dados, insira o numero positivo).",
+            false
+        )
+    );
+
+    teste.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "bonus",
+            "bônus para o teste (aumenta resultado final).",
+            false
+        )
+    );
+
+    teste.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "penalidade",
+            "penalidade para o teste (reduz resultado final).",
+            false
+        )
+    );
+
+    dpp::slashcommand metamorfose("Metamorfose", "Usa a metamorfose para alterar atributos.", client.me.id);
+
     std::vector<dpp::slashcommand> comandos;
 
     comandos.push_back(ficha);
@@ -211,6 +284,7 @@ void Bot::register_command(){
     comandos.push_back(inventario);
     comandos.push_back(talentos);
     comandos.push_back(usar_talento);
+    comandos.push_back(teste);
 
     client.guild_bulk_command_create(comandos, 1451054267849773252);
 }
