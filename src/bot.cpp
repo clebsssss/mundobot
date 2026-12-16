@@ -71,6 +71,10 @@ void Bot::register_event(){
         if (command == "teste"){
             commands::teste(event, database);
         }
+
+        if (command == "milagre"){
+            commands::milagre(event, database);
+        }
     });
 }
 
@@ -269,7 +273,54 @@ void Bot::register_command(){
         )
     );
 
+    dpp::slashcommand milagre("Milagre", "Manifesta um Milagre", client.me.id);
+
     dpp::slashcommand metamorfose("Metamorfose", "Usa a metamorfose para alterar atributos.", client.me.id);
+
+    metamorfose.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "força",
+            "o novo valor de força.",
+            true
+        )
+    );
+
+    metamorfose.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "robustez",
+            "o novo valor de robustez.",
+            true
+        )
+    );
+
+    metamorfose.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "agilidade",
+            "o novo valor de agilidade.",
+            true
+        )
+    );
+
+    metamorfose.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "sentidos",
+            "o novo valor de sentidos.",
+            true
+        )
+    );
+
+    metamorfose.add_option(
+        dpp::command_option(
+            dpp::co_integer,
+            "mente",
+            "o novo valor de mente.",
+            true
+        )
+    );
 
     std::vector<dpp::slashcommand> comandos;
 
@@ -285,6 +336,8 @@ void Bot::register_command(){
     comandos.push_back(talentos);
     comandos.push_back(usar_talento);
     comandos.push_back(teste);
+    comandos.push_back(milagre);
+    comandos.push_back(metamorfose);
 
     client.guild_bulk_command_create(comandos, 1451054267849773252);
 }

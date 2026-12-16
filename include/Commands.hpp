@@ -17,4 +17,6 @@ namespace commands {
     void talentos(const dpp::slashcommand_t& event, Database& database);
     void usar_talento(const dpp::slashcommand_t& event, Database& database);
     void teste(const dpp::slashcommand_t& event, Database& database);
+    void milagre(const dpp::slashcommand_t& event, Database& database);
+    void metamorfose(const dpp::slashcommand_t& event, Database& database);
 }

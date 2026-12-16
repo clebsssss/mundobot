@@ -556,4 +556,125 @@ void Database::update_forma(const std::string& player_id, const std::string form
     sqlite3_finalize(stmt);
 }
 
+void Database::reduzir_milagre(const std::string& player_id){
+    const char* sql = R"(
+        UPDATE characters
+        SET milagres = milagres - 1
+        WHERE player_id = ? AND milagres > 0;
+    )";
+
+    sqlite3_stmt* stmt;
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, player_id.c_str(), -1, SQLITE_TRANSIENT);
+
+    sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+}
+
+bool Database::metamorfose(
+    const std::string& player_id,
+    int forca,
+    int robustez,
+    int agilidade,
+    int sentidos,
+    int mente
+) {
+    if (forca < -2 || forca > 4 ||
+        robustez < -2 || robustez > 4 ||
+        agilidade < -2 || agilidade > 4 ||
+        sentidos < -2 || sentidos > 4 ||
+        mente < -2 || mente > 4) {
+        return false;
+    }
+
+    if (sqlite3_exec(db, "BEGIN IMMEDIATE;", nullptr, nullptr, nullptr) != SQLITE_OK) {
+        return false;
+    }
+
+    auto rollback = [&]() {
+        sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        return false;
+    };
+
+    const char* sql_select = R"(
+        SELECT id, "força", robustez, agilidade, sentidos, mente, aura_atual
+        FROM characters
+        WHERE player_id = ?;
+    )";
+
+    sqlite3_stmt* stmt = nullptr;
+
+    if (sqlite3_prepare_v2(db, sql_select, -1, &stmt, nullptr) != SQLITE_OK) {
+        return rollback();
+    }
+
+    sqlite3_bind_text(stmt, 1, player_id.c_str(), -1, SQLITE_TRANSIENT);
+
+    if (sqlite3_step(stmt) != SQLITE_ROW) {
+        sqlite3_finalize(stmt);
+        return rollback();
+    }
+
+    int character_id = sqlite3_column_int(stmt, 0);
+
+    int soma_original =
+        sqlite3_column_int(stmt, 1) +
+        sqlite3_column_int(stmt, 2) +
+        sqlite3_column_int(stmt, 3) +
+        sqlite3_column_int(stmt, 4) +
+        sqlite3_column_int(stmt, 5);
+
+    int aura = sqlite3_column_int(stmt, 6);
+
+    sqlite3_finalize(stmt);
+
+    int soma_nova = forca + robustez + agilidade + sentidos + mente;
+
+    if (soma_original != soma_nova || aura < 4) {
+        return rollback();
+    }
+
+    const char* sql_update = R"(
+        UPDATE characters
+        SET "força" = ?,
+            robustez = ?,
+            agilidade = ?,
+            sentidos = ?,
+            mente = ?,
+            aura_atual = aura_atual - 4
+        WHERE id = ? AND aura_atual >= 4;
+    )";
+
+    if (sqlite3_prepare_v2(db, sql_update, -1, &stmt, nullptr) != SQLITE_OK) {
+        return rollback();
+    }
+
+    sqlite3_bind_int(stmt, 1, forca);
+    sqlite3_bind_int(stmt, 2, robustez);
+    sqlite3_bind_int(stmt, 3, agilidade);
+    sqlite3_bind_int(stmt, 4, sentidos);
+    sqlite3_bind_int(stmt, 5, mente);
+    sqlite3_bind_int(stmt, 6, character_id);
+
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+        sqlite3_finalize(stmt);
+        return rollback();
+    }
+
+    int alteracoes = sqlite3_changes(db);
+
+    sqlite3_finalize(stmt);
+
+    if (alteracoes != 1) {
+        return rollback();
+    }
+
+    if (sqlite3_exec(db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK) {
+        return rollback();
+    }
+
+    return true;
+}
+
 

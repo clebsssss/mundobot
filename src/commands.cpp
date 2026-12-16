@@ -882,5 +882,110 @@ namespace commands {
         event.reply(resposta);
     }
 
+    void milagre(const dpp::slashcommand_t& event, Database& database){
+        auto user_id = event.command.get_issuing_user().id;
+
+        auto personagem = database.get_character(std::to_string(user_id));
+
+        if (!personagem.has_value()){
+            event.reply("Você não possui uma ficha cadastrada!");
+            return;
+        }
+
+        int milagres = personagem->milagres;
+        
+        if (milagres == 0){
+            event.reply("Você não tem nenhum Milagre. Ninguém está vindo te salvar.");
+            return;
+        }
+
+        database.reduzir_milagre(std::to_string(user_id));
+
+        std::string resposta = personagem->nome + " usou um **Milagre**!\n\nRolando um d100:\n";
+        
+        int valor = roll_dice(100);
+
+        resposta += "[**" + std::to_string(valor) + "**]. ";
+        if (valor <= 20){
+            resposta += "O Milagre é dissipado.";
+        } else if(valor <= 99){
+            resposta += "O Milagre se manifesta em sua plenitude. O curso natural das coisas é alterado.";
+        } else {
+            resposta += "O epítome de um Milagre. O mais próximo que se pode chegar de um éter. Potencial para eventos beirando a improbabilidade. O Mundo lhe agraciou.";
+        }
+        event.reply(resposta);
+    }
+
+    void metamorfose(const dpp::slashcommand_t& event, Database& database) {
+        auto user_id = event.command.get_issuing_user().id;
+        std::string player_id = std::to_string(user_id);
+    
+        auto personagem = database.get_character(player_id);
+    
+        if (!personagem.has_value()) {
+            event.reply("Você não possui uma ficha cadastrada!");
+            return;
+        }
+    
+        auto talento = database.get_talento(player_id, 1, "arex");
+    
+        if (!talento.has_value()) {
+            event.reply("Você não possui o talento Metamorfose.");
+            return;
+        }
+    
+        int forca = static_cast<int>(std::get<int64_t>(event.get_parameter("força")));
+        int robustez = static_cast<int>(std::get<int64_t>(event.get_parameter("robustez")));
+        int agilidade = static_cast<int>(std::get<int64_t>(event.get_parameter("agilidade")));
+        int sentidos = static_cast<int>(std::get<int64_t>(event.get_parameter("sentidos")));
+        int mente = static_cast<int>(std::get<int64_t>(event.get_parameter("mente")));
+    
+        if (forca < -2 || forca > 4 ||
+            robustez < -2 || robustez > 4 ||
+            agilidade < -2 || agilidade > 4 ||
+            sentidos < -2 || sentidos > 4 ||
+            mente < -2 || mente > 4) {
+    
+            event.reply("Cada atributo deve estar entre -2 e 4.");
+            return;
+        }
+    
+        int soma_original =
+            personagem->forca +
+            personagem->robustez +
+            personagem->agilidade +
+            personagem->sentidos +
+            personagem->mente;
+    
+        int soma_nova =
+            forca + robustez + agilidade + sentidos + mente;
+    
+        if (soma_original != soma_nova) {
+            event.reply("A soma dos atributos não pode ser alterada!");
+            return;
+        }
+    
+        if (personagem->aura_atual < 4) {
+            event.reply("Você não possui Aura suficiente para realizar a Metamorfose. São necessários 4 de VA.");
+            return;
+        }
+    
+        if (!database.metamorfose(player_id, forca, robustez, agilidade, sentidos, mente)) {
+            event.reply("Não foi possível realizar a Metamorfose. Tente novamente.");
+            return;
+        }
+    
+        std::string resposta =
+            "**Metamorfose realizada!**\n\n"
+            "Força: " + std::to_string(forca) + "\n" +
+            "Robustez: " + std::to_string(robustez) + "\n" +
+            "Agilidade: " + std::to_string(agilidade) + "\n" +
+            "Sentidos: " + std::to_string(sentidos) + "\n" +
+            "Mente: " + std::to_string(mente) + "\n\n"
+            "Gastou 4 de Aura.";
+    
+        event.reply(resposta);
+    }
+
 }
 

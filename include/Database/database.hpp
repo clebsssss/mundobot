@@ -72,5 +72,14 @@ class Database {
     void update_forma(const std::string& player_id, std::string forma);
     void adicionar_item(const std::string& player_id, std::string nome_do_item, std::string desc_do_item);
     bool remover_item(int item_id);
+    void reduzir_milagre(const std::string& player_id);
+    bool metamorfose(
+        const std::string& player_id,
+        int forca,
+        int robustez,
+        int agilidade,
+        int sentidos,
+        int mente
+    );
 };
 
